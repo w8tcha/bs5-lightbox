@@ -21,6 +21,11 @@ declare class Lightbox {
     private setOptionsFromSettings;
     private getSrc;
     private getGalleryItems;
+    /**
+     * Encodes a text for the html of the lightbox: the caption and the address of an image can come from a link of a
+     * visitor (e.g. the "caption" parameter of the address), they must never add html to the page.
+     */
+    private escapeHtml;
     private getYoutubeId;
     private getYoutubeLink;
     private getInstagramEmbed;

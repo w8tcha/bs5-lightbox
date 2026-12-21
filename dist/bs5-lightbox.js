@@ -1,10 +1,10 @@
 /*!
- * Lightbox for Bootstrap 5 v1.8.6 (https://trvswgnr.github.io/bs5-lightbox/)
+ * Lightbox for Bootstrap 5 v1.8.7 (https://trvswgnr.github.io/bs5-lightbox/)
  * Copyright 2026 Travis Aaron Wagner (https://github.com/trvswgnr/)
  * Licensed under MIT (https://github.com/trvswgnr/bs5-lightbox/blob/main/LICENSE)
  */
 import * as e from "bootstrap";
-//#region src/bs5-lightbox.ts
+// src/bs5-lightbox.ts
 var t = class t {
 	hash;
 	settings;
@@ -67,6 +67,9 @@ var t = class t {
 			return `${t.dataset.type || ""}${this.getSrc(t)}`;
 		}))] : [`${this.type || ""}${this.src}`];
 	}
+	escapeHtml(e) {
+		return e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+	}
 	getYoutubeId(e) {
 		let t = e.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/);
 		return t && t[2].length === 11 ? t[2] : !1;
@@ -78,7 +81,7 @@ var t = class t {
 		return `https://www.youtube.com/embed/${t}${n.length > 1 ? `?${n[1]}` : ""}`;
 	}
 	getInstagramEmbed(e) {
-		if (/instagram/.test(e)) return e += /\/embed$/.test(e) ? "" : "/embed", `<iframe src="${e}" class="start-50 translate-middle-x" style="max-width: 500px" frameborder="0" scrolling="no" allowtransparency="true"></iframe>`;
+		if (/instagram/.test(e)) return e += /\/embed$/.test(e) ? "" : "/embed", `<iframe src="${this.escapeHtml(e)}" class="start-50 translate-middle-x" style="max-width: 500px" frameborder="0" scrolling="no" allowtransparency="true"></iframe>`;
 	}
 	isEmbed(e) {
 		let n = RegExp(`(${t.allowedEmbedTypes.join("|")})`).test(e), r = /\.(png|jpe?g|gif|svg|webp)/i.test(e) || this.el.dataset.type === "image";
@@ -92,12 +95,12 @@ var t = class t {
 			let o = this.settings.constrain ? "mw-100 mh-100 h-auto w-auto m-auto top-0 end-0 bottom-0 start-0" : "h-100 w-100", s = new URLSearchParams(e.split("?")[1]), c = "", l = e;
 			if (s.get("caption")) try {
 				let t = new URL(e);
-				t.searchParams.delete("caption"), l = t.toString(), c = `<div class="d-none d-md-block" style="z-index:2"><p class="text-bg-dark text-center p-1">${s.get("caption")}</p></div>`;
+				t.searchParams.delete("caption"), l = t.toString(), c = `<div class="d-none d-md-block" style="z-index:2"><p class="text-bg-dark text-center p-1">${this.escapeHtml(s.get("caption") || "")}</p></div>`;
 			} catch {
 				l = e;
 			}
-			let u = `<img src="${l}" class="d-block ${o} img-fluid" style="z-index: 1; object-fit: contain;" />`, d = "", f = this.getInstagramEmbed(e), p = this.getYoutubeLink(e);
-			return this.isEmbed(e) && !a && (p && (e = p, d = "title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer autoplay clipboard-write encrypted-media gyroscope picture-in-picture\""), u = f || `<img src="${e}" ${d} class="d-block mw-100 mh-100 h-auto w-auto m-auto top-0 end-0 bottom-0 start-0 img-fluid" style="z-index: 1; object-fit: contain;" />`), i && (u = e), `
+			let u = `<img src="${this.escapeHtml(l)}" class="d-block ${o} img-fluid" style="z-index: 1; object-fit: contain;" />`, d = "", f = this.getInstagramEmbed(e), p = this.getYoutubeLink(e);
+			return this.isEmbed(e) && !a && (p && (e = p, d = "title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer autoplay clipboard-write encrypted-media gyroscope picture-in-picture\""), u = f || `<img src="${this.escapeHtml(e)}" ${d} class="d-block mw-100 mh-100 h-auto w-auto m-auto top-0 end-0 bottom-0 start-0 img-fluid" style="z-index: 1; object-fit: contain;" />`), i && (u = e), `
           <div class="carousel-item ${t ? "" : "active"}" style="min-height: 100px">
             <div class="position-absolute top-50 start-50 translate-middle text-white"><div class="spinner-border" style="width: 3rem; height: 3rem" role="status"></div></div>
             <div class="ratio ratio-16x9" style="background-color: #000;">${u}</div>
@@ -157,7 +160,6 @@ var t = class t {
 	}
 };
 document.querySelectorAll(t.defaultSelector).forEach((e) => e.addEventListener("click", t.initialize)), typeof window < "u" && window.bootstrap && (window.bootstrap.Lightbox = t);
-//#endregion
 export { t as default };
 
 //# sourceMappingURL=bs5-lightbox.js.map

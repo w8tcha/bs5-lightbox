@@ -137,6 +137,19 @@ class Lightbox {
     return gallery;
   }
 
+  /**
+   * Encodes a text for the html of the lightbox: the caption and the address of an image can come from a link of a
+   * visitor (e.g. the "caption" parameter of the address), they must never add html to the page.
+   */
+  private escapeHtml(text: string): string {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   private getYoutubeId(src: string): string | false {
     const matches = src.match(
       /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/,
@@ -157,7 +170,7 @@ class Lightbox {
   private getInstagramEmbed(src: string): string | undefined {
     if (/instagram/.test(src)) {
       src += /\/embed$/.test(src) ? "" : "/embed";
-      return `<iframe src="${src}" class="start-50 translate-middle-x" style="max-width: 500px" frameborder="0" scrolling="no" allowtransparency="true"></iframe>`;
+      return `<iframe src="${this.escapeHtml(src)}" class="start-50 translate-middle-x" style="max-width: 500px" frameborder="0" scrolling="no" allowtransparency="true"></iframe>`;
     }
   }
 
@@ -200,15 +213,15 @@ class Lightbox {
             urlCleaned.searchParams.delete("caption");
             url = urlCleaned.toString();
 
-            caption = `<div class="d-none d-md-block" style="z-index:2"><p class="text-bg-dark text-center p-1">${params.get(
-              "caption",
+            caption = `<div class="d-none d-md-block" style="z-index:2"><p class="text-bg-dark text-center p-1">${this.escapeHtml(
+              params.get("caption") || "",
             )}</p></div>`;
           } catch {
             url = src;
           }
         }
 
-        let inner = `<img src="${url}" class="d-block ${imgClasses} img-fluid" style="z-index: 1; object-fit: contain;" />`;
+        let inner = `<img src="${this.escapeHtml(url)}" class="d-block ${imgClasses} img-fluid" style="z-index: 1; object-fit: contain;" />`;
         let attributes = "";
         const instagramEmbed = this.getInstagramEmbed(src);
         const youtubeLink = this.getYoutubeLink(src);
@@ -221,7 +234,7 @@ class Lightbox {
           }
           inner =
             instagramEmbed ||
-            `<img src="${src}" ${attributes} class="d-block mw-100 mh-100 h-auto w-auto m-auto top-0 end-0 bottom-0 start-0 img-fluid" style="z-index: 1; object-fit: contain;" />`;
+            `<img src="${this.escapeHtml(src)}" ${attributes} class="d-block mw-100 mh-100 h-auto w-auto m-auto top-0 end-0 bottom-0 start-0 img-fluid" style="z-index: 1; object-fit: contain;" />`;
         }
 
         if (isHtml) {
