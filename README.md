@@ -69,8 +69,8 @@ Lightbox.defaults = {
 The options of the Bootstrap modal and carousel can be used too.
 
 ## Contributing
-Lightbox for Bootstrap 5 is written in pure JavaScript.
-Modify the src/index.js file, run `npm run build` and create a pull request.
+Lightbox for Bootstrap 5 is written in TypeScript.
+Modify `src/bs5-lightbox.ts` and `src/bs5-lightbox.css`, run `npm run build` and create a pull request.
 
 You can help make this project even better and keep it up to date by making a small contribution! [Fund this project](https://github.com/sponsors/trvswgnr).
 

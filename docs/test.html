@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../dist/bs5-lightbox.css" rel="stylesheet">
     <style>
         .up-img {
             width: 500px;
@@ -32,15 +33,11 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../dist/bs5-lightbox.iife.js"></script>
     <script>
-         const lightBox = window.bootstrap.Lightbox;
-
          document.getElementById('formFile').addEventListener("change",  (event) => {
             var img_blob = URL.createObjectURL(document.getElementById('formFile').files[0]);
             var image = document.querySelector(".up-img");
             image.style.backgroundImage = "url(" + img_blob + ")";
             image.dataset.src = img_blob;
-
-            document.querySelectorAll('[data-toggle="lightbox"]').forEach((el) => el.addEventListener("click", lightbox.initialize));
         });
 
     </script>

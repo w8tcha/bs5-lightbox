@@ -56,6 +56,7 @@
 	<link rel="alternate icon" class="js-site-favicon" type="image/png" href="https://trvswgnr.github.io/bs5-lightbox/favicon.png">
 
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link href="../dist/bs5-lightbox.css" rel="stylesheet">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
 
 	<!-- for documentation only -->
@@ -363,6 +364,12 @@
 						<li class="nav-item">
 							<a class="nav-link" href="#options">Options</a>
 						</li>
+						<li class="nav-item">
+							<a class="nav-link" href="#usage">Usage</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" href="#styles">Styles</a>
+						</li>
 						<li class="nav-item dropdown">
 							<a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
 								Examples
@@ -396,9 +403,9 @@
 
                     <div class="top-header text-center text-md-start">
 						<h1>Lightbox for Bootstrap 5</h1>
-						<p class="lead mb-3">Utilizes Bootstrap 5's Modal & Carousel plugins to implement a lightbox gallery - <a href="https://github.com/trvswgnr/bs5-lightbox">GitHub</a></p>
+						<p class="lead mb-3">Utilizes Bootstrap 5's Modal & Carousel plugins to implement a lightbox gallery - <a href="https://github.com/w8tcha/bs5-lightbox">GitHub</a> (fork of <a href="https://github.com/trvswgnr/bs5-lightbox">trvswgnr/bs5-lightbox</a>)</p>
 						<div class="pb-3 d-flex align-items-center">
-							<a class="me-3" href="https://www.jsdelivr.com/package/npm/bs5-lightbox"><img src="https://data.jsdelivr.com/v1/package/npm/bs5-lightbox/badge" alt="" class="d-block"></a>
+							<a class="me-3" href="https://www.jsdelivr.com/package/npm/@w8tcha/bs5-lightbox"><img src="https://data.jsdelivr.com/v1/package/npm/@w8tcha/bs5-lightbox/badge" alt="" class="d-block"></a>
 							<iframe src="https://ghbtns.com/github-btn.html?user=trvswgnr&repo=bs5-lightbox&type=watch&count=true" allowtransparency="true" frameborder="0" scrolling="0" width="100	" height="20"></iframe>
 							<iframe src="https://ghbtns.com/github-btn.html?user=trvswgnr&repo=bs5-lightbox&type=fork&count=true" allowtransparency="true" frameborder="0" scrolling="0" width="100" height="20"></iframe>
 							<iframe src="https://ghbtns.com/github-btn.html?user=trvswgnr&repo=bs5-lightbox&type=follow&count=true" allowtransparency="true" frameborder="0" scrolling="0" width="160" height="20"></iframe>
@@ -417,6 +424,9 @@
 			<ul class="list-group sticky-top d-none d-md-flex" id="main-nav">
 				<li class="list-group-item"><a href="#installation">Installation</a></li>
 				<li class="list-group-item"><a href="#options">Options</a></li>
+				<li class="list-group-item"><a href="#labels">Labels and icons</a></li>
+				<li class="list-group-item"><a href="#usage">Usage</a></li>
+				<li class="list-group-item"><a href="#styles">Styles</a></li>
 				<li class="list-group-item"><a href="#examples-nav" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="examples-nav"><span class="dropdown-toggle"></span>Examples</span></a></li>
 				<ul class="list-group-item list-group list-group-flush p-0 collapse" id="examples-nav">
 					<li class="list-group-item"><a href="#single-image">Single Image</a></li>
@@ -440,13 +450,23 @@
 <div class="markdown">
 Using NPM:
 ```shell
-$ npm i bs5-lightbox
+$ npm i @w8tcha/bs5-lightbox
 ```
 
-__**`bs5-lightbox.js`**__
+__**`app.js`**__
 ```js
-import 'bs5-lightbox';
+import '@w8tcha/bs5-lightbox';
+import '@w8tcha/bs5-lightbox/css';
 ```
+
+Or without a bundler, after the files of Bootstrap:
+
+```html
+<link href="https://cdn.jsdelivr.net/npm/@w8tcha/bs5-lightbox@1.9/dist/bs5-lightbox.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@w8tcha/bs5-lightbox@1.9/dist/bs5-lightbox.iife.js"></script>
+```
+
+The stylesheet is needed since version 1.9.
 
 Lightbox for Bootstrap 5 will automatically initialize on import, simply add `data-toggle="lightbox"` to your anchor tags.
 
@@ -458,9 +478,9 @@ Lightbox for Bootstrap 5 will automatically initialize on import, simply add `da
 
 If you want to target a different element, import the Lightbox class and instantiate it on an event:
 
-__**`bs5-lightbox.js`**__
+__**`app.js`**__
 ```js
-import Lightbox from 'bs5-lightbox';
+import Lightbox from '@w8tcha/bs5-lightbox';
 
 document.querySelectorAll('.my-lightbox-toggle').forEach(el => el.addEventListener('click', Lightbox.initialize));
 ```
@@ -493,12 +513,12 @@ Obviously, you need Bootstrap (made for Bootstrap 5).
 		<td><code>gallery</code></td>
 		<td>array | string</td>
 		<td><code>''</code></td>
-		<td>Optional gallery of elements or string containing gallery name</td>
+		<td>The name of the gallery (<code>data-gallery</code>) or an array of addresses</td>
 	  </tr>
 	  <tr>
 		<td><code>size</code></td>
 		<td>'default' | 'sm' | 'lg' | 'xl' | 'fullscreen'</td>
-		<td><code>'xl'</code></td>
+		<td><code>'fullscreen'</code></td>
 		<td>Size of lightbox. Can also be controlled via <code>data-size</code> attribute on the trigger element.</td>
 	  </tr>
 	  <tr>
@@ -507,18 +527,42 @@ Obviously, you need Bootstrap (made for Bootstrap 5).
 		<td><code>true</code></td>
 		<td>Don't allow images to be larger than their original size</td>
 	  </tr>
+	  <tr>
+		<td><code>interval</code></td>
+		<td>number | false</td>
+		<td><code>false</code></td>
+		<td>The time in milliseconds until the next item is shown, <code>false</code>: only the user changes the item</td>
+	  </tr>
+	  <tr>
+		<td><code>thumbnails</code></td>
+		<td>boolean</td>
+		<td><code>true</code></td>
+		<td>Show the previews of the gallery below the image. The preview is the image inside of the trigger element, without one the number of the item is shown.</td>
+	  </tr>
+	  <tr>
+		<td><code>labels</code></td>
+		<td>object</td>
+		<td>English</td>
+		<td>The texts of the buttons and messages, see <a href="#labels">Labels and icons</a></td>
+	  </tr>
+	  <tr>
+		<td><code>icons</code></td>
+		<td>object</td>
+		<td>SVG icons</td>
+		<td>The icons as HTML, see <a href="#labels">Labels and icons</a></td>
+	  </tr>
 	</tbody>
 </table>
 
 <p>Pass options as an object to the second parameter when creating an instance of the lightbox.</p>
 <div class="markdown">
-__**`bs5-lightbox.js`**__
+__**`app.js`**__
 ```js
-import Lightbox from 'bs5-lightbox';
+import Lightbox from '@w8tcha/bs5-lightbox';
 
 const options = {
 	keyboard: true,
-	size: 'fullscreen'
+	size: 'xl'
 };
 
 document.querySelectorAll('.my-lightbox-toggle').forEach((el) => el.addEventListener('click', (e) => {
@@ -528,13 +572,64 @@ document.querySelectorAll('.my-lightbox-toggle').forEach((el) => el.addEventList
 }));
 ```
 </div>
+
+<div id="labels" class="link-anchor"></div>
+<h2>Labels and icons</h2>
+<p><code>Lightbox.defaults</code> has the options of all lightboxes of the page, for example the translated labels and the icons of an icon font. Only the labels and icons that are set are replaced.</p>
+<div class="markdown">
+```js
+Lightbox.defaults = {
+	labels: {
+		title: 'Image viewer', // the name of the dialog for screen readers
+		close: 'Close',
+		previous: 'Previous',
+		next: 'Next',
+		zoom: 'Zoom',
+		original: 'Open original',
+		download: 'Download',
+		item: 'Image {0} of {1}',
+		error: 'The image could not be loaded.'
+	},
+	icons: {
+		// also: previous, next, zoom, original, download, error
+		close: '&lt;i class="fa fa-xmark"&gt;&lt;/i&gt;'
+	}
+};
+```
+</div>
+<p>The icons are added to the page as HTML, never use a text of a visitor for them. Captions, titles and addresses are always added as text.</p>
+
+<div id="usage" class="link-anchor"></div>
+<h2>Usage</h2>
+<table class="table">
+	<thead>
+	  <tr>
+		<th>Action</th>
+		<th>Mouse and keyboard</th>
+		<th>Touch</th>
+	  </tr>
+	</thead>
+	<tbody>
+	  <tr><td>Previous and next item</td><td>The arrows, <kbd>←</kbd> <kbd>→</kbd>, <kbd>Home</kbd> <kbd>End</kbd> or a preview</td><td>Swipe or a preview</td></tr>
+	  <tr><td>Zoom to the original size</td><td>Click on the image or the zoom button, move it with the mouse</td><td>Tap on the image or the zoom button, move it with the finger</td></tr>
+	  <tr><td>Open original, download</td><td colspan="2">The buttons in the toolbar. The download is only shown for images of the own site, browsers don't download the ones of other sites.</td></tr>
+	  <tr><td>Close</td><td>The close button, <kbd>Esc</kbd> or a click next to the image</td><td>The close button or a tap next to the image</td></tr>
+	</tbody>
+</table>
+<p>Only the shown image and the ones next to it are loaded, not the whole gallery.</p>
+
+<div id="styles" class="link-anchor"></div>
+<h2>Styles</h2>
+<p>The stylesheet only uses the CSS variables of Bootstrap: the lightbox has the colors and the border radius of your theme, and follows the color mode (<code>data-bs-theme</code>).</p>
+<p><button type="button" class="btn btn-sm btn-outline-secondary" id="color-mode" aria-pressed="false">Dark lightbox in the examples</button></p>
+
 <div id="examples" class="link-anchor"></div>
 <h2>Examples</h2>
 <p><em>Thanks to <a href="https://unsplash.it/">https://unsplash.it/</a> for the images.</em></p>
 
 <div id="single-image" class="link-anchor"></div>
 <h3>Single Image</h3>
-<p>Note: add captions using the <code>data-caption</code> or <code>data-footer</code> attribute</p>
+<p>Note: add captions using the <code>data-caption</code> or <code>data-footer</code> attribute. Without them the <code>title</code> (or <code>data-title</code>) is the caption. A title that is a file name (e.g. <code>photo.jpg</code>) is shown in the toolbar and is the name of the downloaded file.</p>
 <div class="row justify-content-center">
 	<div class="col-sm-3" data-code="example-1">
 		<a href="https://unsplash.it/1200/768.jpg?image=250" data-toggle="lightbox" data-caption="This describes the image">
@@ -546,7 +641,7 @@ document.querySelectorAll('.my-lightbox-toggle').forEach((el) => el.addEventList
 
 <div id="lightbox-sizes" class="link-anchor"></div>
 <h3>Lightbox Sizes</h3>
-<p>Control the size of the lightbox using the <code>data-size</code> attribute. Available sizes: 'default', 'sm', 'lg', 'xl', 'fullscreen'.</p>
+<p>Control the size of the lightbox using the <code>data-size</code> attribute. Available sizes: 'default', 'sm', 'lg', 'xl', 'fullscreen' (used without the attribute).</p>
 <div class="row justify-content-center">
 	<div class="col-md-8" data-code="example-sizes">
 		<div class="row">
@@ -601,8 +696,8 @@ document.querySelectorAll('.my-lightbox-toggle').forEach((el) => el.addEventList
 <div id="videos" class="link-anchor"></div>
 <h3>Videos</h3>
 <h4>YouTube</h4>
-<p>You can use various YouTube URL formats, the regex used is: <code>/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&amp;v=)([^#\&amp;\?]*).*/</code></p>
-<p>Parameters are allowed in the URL (e.g. `https://www.youtube.com/watch?v=dQw4w9WgXcQ?start=30`)</p>
+<p>You can use various YouTube URL formats: <code>youtube.com/watch?v=…</code>, <code>youtu.be/…</code>, <code>youtube.com/embed/…</code>, <code>/shorts/…</code> and <code>/live/…</code></p>
+<p>Parameters are allowed in the URL (e.g. <code>https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;start=30</code>)</p>
 <div data-code="example-3a">
 	<p><a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" data-toggle="lightbox">Justin Bieber - LoveYourself</a></p>
 	<p><a href="https://youtu.be/b0jqPvpn3sY" data-toggle="lightbox">Tame Impala - Elephant (using youtu.be link)</a></p>
@@ -610,17 +705,15 @@ document.querySelectorAll('.my-lightbox-toggle').forEach((el) => el.addEventList
 <div class="markdown" id="example-3a"></div>
 
 <h4>Vimeo</h4>
-<p>You cannot embed Vimeo videos using the standard url (ie https://vimeo.com/80629469); you must link to
-	the embed source (ie player.vimeo.com/video/80629469). This will mean your link url - if the
-	JavaScript fails, will open the full screen player (try opening the first link below in a new tab);
-	the solution to this is to set the lightbox source directly - the second link below does this.</p>
+<p>Use the address of the video or the one of the player, the lightbox always opens the player.</p>
 <div data-code="example-3b">
 	<p><a href="https://player.vimeo.com/video/80629469" data-toggle="lightbox">City Lights - from Colin Rich (using embed link)</a></p>
-	<p><a href="https://vimeo.com/80629469" data-remote="https://player.vimeo.com/video/80629469" data-toggle="lightbox">City Lights - from Colin Rich</a> (with recommended <code>data-remote</code> setting)</p>
+	<p><a href="https://vimeo.com/80629469" data-toggle="lightbox">City Lights - from Colin Rich</a></p>
 </div>
 <div class="markdown" id="example-3b"></div>
 
 <h4>Instagram</h4>
+<p>Links to posts, reels and videos: <code>instagram.com/p/…</code>, <code>/reel/…</code> and <code>/tv/…</code></p>
 <div data-code="example-3c">
 	<p><a href="https://instagram.com/p/BRCYe_wD9pV/" data-toggle="lightbox" data-title="Plug for our new service">Instagram</a></p>
 	<p>This also works with photos: <a href="https://instagram.com/p/BRCdyxnjBsA/" data-toggle="lightbox">Instagram</a></p>
@@ -684,13 +777,15 @@ document.querySelectorAll('.my-lightbox-toggle').forEach((el) => el.addEventList
 				
 <div id="force-type" class="link-anchor"></div>
 <h3>Force type</h3>
-<p>If the images you are linking to have no extension, the lightbox cannot detect that is an image;
-	therefore you need to tell the lightbox what <code>data-type</code> it is.</p>
-<p>Current allowed types are: <code>['image', 'youtube', 'vimeo', 'instagram', 'video', 'url', 'html']</code>
-</p>
+<p>Everything that is no page of YouTube, Vimeo or Instagram is shown as image, also without an extension. With <code>data-type</code> you tell the lightbox what it is:</p>
+<ul>
+	<li><code>image</code>: always an image</li>
+	<li><code>url</code> or <code>embed</code>: a page, it is shown in an iFrame</li>
+	<li><code>html</code>: the HTML in <code>data-src</code></li>
+</ul>
 <div data-code="example-8">
 	<p><a href="https://unsplash.it/1200/768?image=260" data-toggle="lightbox" data-type="image">Click here for an image, but with no extension.</a></p>
-	<p><a href="https://unsplash.it/1200/768?image=261" data-toggle="lightbox">This link is missing the type attribute, and will iframe the image.</a></p>
+	<p><a href="https://unsplash.it/1200/768?image=261" data-toggle="lightbox">The type attribute is not needed for an image.</a></p>
 </div>
 <div class="markdown" id="example-8"></div>
 
@@ -722,24 +817,24 @@ document.querySelectorAll('.my-lightbox-toggle').forEach((el) => el.addEventList
 
 <div id="remote-content" class="link-anchor"></div>
 <h3>Remote content</h3>
-<p>Given a URL that is not an image or video (including unforced types), load the content using an iFrame.</p>
+<p>Add <code>data-type="url"</code> to load a page in an iFrame. The page must allow it (<code>X-Frame-Options</code>, <code>Content-Security-Policy</code>).</p>
 <p data-code="example-10">
-	<a href="https://getbootstrap.com" data-title="Bootstrap" data-toggle="lightbox">Bootstrap Docs</a>
+	<a href="https://getbootstrap.com" data-type="url" data-title="Bootstrap" data-toggle="lightbox">Bootstrap Docs</a>
 </p>
 <div class="markdown" id="example-10"></div>
 
 <div id="custom-html" class="link-anchor"></div>
 <h3>Custom HTML</h3>
-<p>Pass custom HTML into the `data-src` attribute, then add the attribute `data-type="html"`.</p>
+<p>Pass custom HTML into the <code>data-src</code> attribute, then add the attribute <code>data-type="html"</code>. It is added to the page as it is, never use a text of a visitor.</p>
 <div data-code="example-11">
-	<p><a href="#" data-src="<div class='text-white'><p>hello darkness my old friend<p></div>" data-type="html" data-title="Custom HTML 2" data-toggle="lightbox" data-gallery="custom-html">Custom HTML 1</a></p>
-	<p><a href="#" data-src="<div class='bg-success'><p>i've come to talk with you again</p></div>" data-type="html" data-title="Custom HTML 1" data-toggle="lightbox" data-gallery="custom-html">Custom HTML 2</a></p>
+	<p><a href="#" data-src="<div class='p-4'><p>hello darkness my old friend</p></div>" data-type="html" data-title="Custom HTML 1" data-toggle="lightbox" data-gallery="custom-html">Custom HTML 1</a></p>
+	<p><a href="#" data-src="<div class='text-bg-success p-4'><p>i've come to talk with you again</p></div>" data-type="html" data-title="Custom HTML 2" data-toggle="lightbox" data-gallery="custom-html">Custom HTML 2</a></p>
 </div>
 <div class="markdown" id="example-11"></div>
 
 <div id="contributing" class="link-anchor"></div>
 <h2>Contributing</h2>
-<p>Lightbox for Bootstrap 5 is written in TypeScript and compiled to pure JavaScript. Modify the src/bs5-lightbox.ts file, run `npm run build` and create a pull request.</p>
+<p>Lightbox for Bootstrap 5 is written in TypeScript and compiled to pure JavaScript. Modify <code>src/bs5-lightbox.ts</code> and <code>src/bs5-lightbox.css</code>, run <code>npm run build</code> and create a pull request.</p>
 <p>You can help make this project even better and keep it up to date by making a small contribution! <a href="https://github.com/sponsors/trvswgnr">Fund this project</a>.</p>
 
 
@@ -750,6 +845,20 @@ document.querySelectorAll('.my-lightbox-toggle').forEach((el) => el.addEventList
 
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 	<script src="../dist/bs5-lightbox.iife.js"></script>
+	<script>
+		// only the lightbox is dark, the page has its own colors
+		document.getElementById('color-mode').addEventListener('click', function () {
+			var dark = this.getAttribute('aria-pressed') !== 'true';
+			this.setAttribute('aria-pressed', String(dark));
+			this.classList.toggle('active', dark);
+			document.body.dataset.lightboxMode = dark ? 'dark' : '';
+		});
+		document.addEventListener('show.bs.modal', function (e) {
+			if (document.body.dataset.lightboxMode) {
+				e.target.dataset.bsTheme = document.body.dataset.lightboxMode;
+			}
+		});
+	</script>
 
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it/12.2.0/markdown-it.min.js" integrity="sha512-cTQeM/op796Fp1ZUxfech8gSMLT/HvrXMkRGdGZGQnbwuq/obG0UtcL04eByVa99qJik7WlnlQOr5/Fw5B36aw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
