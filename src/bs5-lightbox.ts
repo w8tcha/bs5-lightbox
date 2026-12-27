@@ -235,11 +235,11 @@ class Lightbox {
           }
         }
 
-        let inner = `<img src="${this.escapeHtml(url)}" class="d-block ${imgClasses} img-fluid" style="z-index: 1; object-fit: contain;" />`;
+        let inner = `<img data-src="${this.escapeHtml(url)}" class="d-block ${imgClasses} img-fluid" style="z-index: 1; object-fit: contain;" />`;
         const embedUrl = isForcedImage ? undefined : this.getEmbedUrl(src);
 
         if (embedUrl) {
-          inner = `<iframe src="${this.escapeHtml(embedUrl)}" title="${this.escapeHtml(embedUrl)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+          inner = `<iframe data-src="${this.escapeHtml(embedUrl)}" title="${this.escapeHtml(embedUrl)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
         }
 
         if (isHtml) {
@@ -304,9 +304,33 @@ class Lightbox {
 
     this.carousel = new bootstrap.Carousel(this.carouselElement, options);
 
-    this.carousel.to(this.findGalleryItemIndex());
+    const start = this.findGalleryItemIndex();
+
+    this.loadSlides(start);
+    this.carouselElement.addEventListener("slide.bs.carousel", (e) =>
+      this.loadSlides((e as unknown as bootstrap.Carousel.Event).to),
+    );
+    this.carousel.to(start);
 
     return this.carousel;
+  }
+
+  /**
+   * Loads the shown slide and the ones next to it, not all images of the gallery at once.
+   */
+  private loadSlides(index: number): void {
+    const slides = this.carouselElement.querySelectorAll(".carousel-item");
+
+    [index, index + 1, index - 1].forEach((i) => {
+      const media = slides[
+        (i + slides.length) % slides.length
+      ]?.querySelector<HTMLElement>("[data-src]");
+
+      if (media?.dataset.src) {
+        media.setAttribute("src", media.dataset.src);
+        delete media.dataset.src;
+      }
+    });
   }
 
   /**
