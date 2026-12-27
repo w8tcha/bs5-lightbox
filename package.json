@@ -1,6 +1,6 @@
 {
   "name": "@w8tcha/bs5-lightbox",
-  "version": "1.8.8",
+  "version": "1.9.0",
   "author": {
     "name": "Travis Aaron Wagner",
     "email": "travis@travisaw.com"
@@ -20,8 +20,11 @@
   "module": "src/bs5-lightbox.js",
   "types": "./dist/bs5-lightbox.d.ts",
   "exports": {
-    "import": "./dist/bs5-lightbox.js",
-    "require": "./dist/bs5-lightbox.umd.cjs"
+    "./css": "./dist/bs5-lightbox.css",
+    ".": {
+      "import": "./dist/bs5-lightbox.js",
+      "require": "./dist/bs5-lightbox.umd.cjs"
+    }
   },
   "repository": {
     "type": "git",
