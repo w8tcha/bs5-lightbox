@@ -66,6 +66,9 @@ class Lightbox {
   private modalElement?: HTMLElement;
   private carouselElement!: HTMLElement;
   private modal!: bootstrap.Modal;
+  /** While the lightbox fades in Bootstrap ignores that it is closed */
+  private isOpening = false;
+  private isClosedWhileOpening = false;
   private carousel!: bootstrap.Carousel;
 
   static allowedEmbedTypes = ["embed", "youtube", "vimeo", "instagram", "url"];
@@ -125,14 +128,23 @@ class Lightbox {
   show(): void {
     if (!this.modalElement) {
       this.create();
+      this.isOpening = true;
+      this.isClosedWhileOpening = false;
     }
 
     document.body.appendChild(this.modalElement!);
     this.modal.show();
+
+    // Bootstrap sets the focus after the lightbox has faded in, the keys pressed until then were lost
+    if (this.isOpening && this.settings.focus) {
+      this.modalElement!.focus();
+    }
   }
 
   hide(): void {
-    if (this.modalElement) {
+    if (this.isOpening) {
+      this.isClosedWhileOpening = true;
+    } else if (this.modalElement) {
       this.modal.hide();
     }
   }
@@ -718,7 +730,14 @@ class Lightbox {
       this.updateZoomButton(),
     );
 
-    modal.addEventListener("shown.bs.modal", onResize);
+    modal.addEventListener("shown.bs.modal", (e) => {
+      if (e.target !== modal) return;
+
+      this.isOpening = false;
+      onResize();
+
+      if (this.isClosedWhileOpening) this.hide();
+    });
     window.addEventListener("resize", onResize);
 
     modal.addEventListener("hidden.bs.modal", (e) => {
@@ -740,6 +759,12 @@ class Lightbox {
   }
 
   private onKeydown(e: KeyboardEvent): void {
+    // Bootstrap closes the lightbox, but not while it fades in
+    if (e.key === "Escape" && this.isOpening) {
+      this.hide();
+      return;
+    }
+
     if (
       this.items.length < 2 ||
       e.altKey ||

@@ -9,6 +9,9 @@ declare class Lightbox {
     private modalElement?;
     private carouselElement;
     private modal;
+    /** While the lightbox fades in Bootstrap ignores that it is closed */
+    private isOpening;
+    private isClosedWhileOpening;
     private carousel;
     static allowedEmbedTypes: string[];
     static allowedMediaTypes: string[];

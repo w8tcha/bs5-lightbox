@@ -1,5 +1,5 @@
 /*!
- * Lightbox for Bootstrap 5 v1.9.0 (https://trvswgnr.github.io/bs5-lightbox/)
+ * Lightbox for Bootstrap 5 v1.9.1 (https://trvswgnr.github.io/bs5-lightbox/)
  * Copyright 2026 Travis Aaron Wagner (https://github.com/trvswgnr/)
  * Licensed under MIT (https://github.com/trvswgnr/bs5-lightbox/blob/main/LICENSE)
  */
@@ -33,6 +33,8 @@ var t = (e) => `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" st
 	modalElement;
 	carouselElement;
 	modal;
+	isOpening = !1;
+	isClosedWhileOpening = !1;
 	carousel;
 	static allowedEmbedTypes = [
 		"embed",
@@ -73,10 +75,10 @@ var t = (e) => `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" st
 		this.items = this.getGalleryItems(o), this.index = Math.max(this.items.findIndex((e) => this.isSame(e, o)), 0);
 	}
 	show() {
-		this.modalElement || this.create(), document.body.appendChild(this.modalElement), this.modal.show();
+		this.modalElement || (this.create(), this.isOpening = !0, this.isClosedWhileOpening = !1), document.body.appendChild(this.modalElement), this.modal.show(), this.isOpening && this.settings.focus && this.modalElement.focus();
 	}
 	hide() {
-		this.modalElement && this.modal.hide();
+		this.isOpening ? this.isClosedWhileOpening = !0 : this.modalElement && this.modal.hide();
 	}
 	getItem(e) {
 		let t = e.dataset.type || "", n = e.dataset.src || e.dataset.remote || e.href || "https://placehold.co/1600x900", r = e.title || e.dataset.bsOriginalTitle || e.dataset.title || "", a = e.dataset.caption || e.dataset.footer || "", o = e instanceof HTMLImageElement ? e : e.querySelector("img"), s = i.test(r);
@@ -320,11 +322,17 @@ var t = (e) => `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" st
 		};
 		this.carouselElement.addEventListener("slide.bs.carousel", (e) => {
 			e.target === this.carouselElement && this.update(e.to);
-		}), this.carouselElement.addEventListener("slid.bs.carousel", () => this.updateZoomButton()), e.addEventListener("shown.bs.modal", t), window.addEventListener("resize", t), e.addEventListener("hidden.bs.modal", (n) => {
+		}), this.carouselElement.addEventListener("slid.bs.carousel", () => this.updateZoomButton()), e.addEventListener("shown.bs.modal", (n) => {
+			n.target === e && (this.isOpening = !1, t(), this.isClosedWhileOpening && this.hide());
+		}), window.addEventListener("resize", t), e.addEventListener("hidden.bs.modal", (n) => {
 			n.target === e && (window.removeEventListener("resize", t), this.carousel.dispose(), this.modal.dispose(), e.remove(), this.modalElement = void 0, this.el.focus({ preventScroll: !0 }));
 		}), this.settings.keyboard && e.addEventListener("keydown", (e) => this.onKeydown(e)), this.initPointer();
 	}
 	onKeydown(e) {
+		if (e.key === "Escape" && this.isOpening) {
+			this.hide();
+			return;
+		}
 		if (this.items.length < 2 || e.altKey || e.ctrlKey || e.metaKey || e.target.closest(".lightbox-html")) return;
 		let t = document.documentElement.dir === "rtl";
 		switch (e.key) {
