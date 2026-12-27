@@ -301,23 +301,6 @@ class Lightbox {
 
     this.carousel.to(this.findGalleryItemIndex());
 
-    if (this.carouselOptions.keyboard === true) {
-      document.addEventListener("keydown", (e: KeyboardEvent) => {
-        if (e.code === "ArrowLeft") {
-          document
-            .getElementById(`#lightboxCarousel-${this.hash}-prev`)
-            ?.click();
-          return false;
-        }
-        if (e.code === "ArrowRight") {
-          document
-            .getElementById(`#lightboxCarousel-${this.hash}-next`)
-            ?.click();
-          return false;
-        }
-      });
-    }
-
     return this.carousel;
   }
 
@@ -354,6 +337,17 @@ class Lightbox {
     this.modalElement
       .querySelector("[data-bs-dismiss]")
       ?.addEventListener("click", () => this.modal.hide());
+
+    // on the lightbox and not on the document: the handler is removed together with the lightbox
+    if (this.carouselOptions.keyboard === true) {
+      this.modalElement.addEventListener("keydown", (e: KeyboardEvent) => {
+        if (e.code === "ArrowLeft") {
+          this.carousel.prev();
+        } else if (e.code === "ArrowRight") {
+          this.carousel.next();
+        }
+      });
+    }
 
     this.modal = new bootstrap.Modal(this.modalElement, this.modalOptions);
     return this.modal;
