@@ -150,38 +150,52 @@ class Lightbox {
       .replace(/'/g, "&#39;");
   }
 
-  private getYoutubeId(src: string): string | false {
-    const matches = src.match(
-      /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/,
-    );
-    return matches && matches[2].length === 11 ? matches[2] : false;
-  }
+  /**
+   * Gets the address of the player for a page of YouTube, Vimeo or Instagram. The host is checked: a picture with
+   * one of the names somewhere in its address is a picture.
+   */
+  private getEmbedUrl(src: string): string | undefined {
+    let url: URL;
 
-  private getYoutubeLink(src: string): string | false {
-    const youtubeId = this.getYoutubeId(src);
-    if (!youtubeId) return false;
-
-    const arr = src.split("?");
-    const params = arr.length > 1 ? `?${arr[1]}` : "";
-
-    return `https://www.youtube.com/embed/${youtubeId}${params}`;
-  }
-
-  private getInstagramEmbed(src: string): string | undefined {
-    if (/instagram/.test(src)) {
-      src += /\/embed$/.test(src) ? "" : "/embed";
-      return `<iframe src="${this.escapeHtml(src)}" class="start-50 translate-middle-x" style="max-width: 500px" frameborder="0" scrolling="no" allowtransparency="true"></iframe>`;
+    try {
+      url = new URL(src, document.baseURI);
+    } catch {
+      return undefined;
     }
-  }
 
-  private isEmbed(src: string): boolean {
-    const regex = new RegExp(`(${Lightbox.allowedEmbedTypes.join("|")})`);
-    const isEmbed = regex.test(src);
-    const isImg =
-      /\.(png|jpe?g|gif|svg|webp)/i.test(src) ||
-      this.el.dataset.type === "image";
+    if (!/^https?:$/.test(url.protocol)) return undefined;
 
-    return isEmbed || !isImg;
+    const host = url.hostname.replace(/^(www|m)\./, "");
+    const params = new URLSearchParams(url.search);
+    params.delete("v");
+    params.delete("caption");
+    const query = params.size ? `?${params}` : "";
+
+    if (host === "youtu.be" || /^youtube(-nocookie)?\.com$/.test(host)) {
+      const id =
+        host === "youtu.be"
+          ? url.pathname.slice(1)
+          : url.searchParams.get("v") ||
+            /^\/(?:embed|shorts|live|v)\/([^/]+)/.exec(url.pathname)?.[1];
+
+      return id && /^[\w-]{11}$/.test(id)
+        ? `https://www.youtube.com/embed/${id}${query}`
+        : undefined;
+    }
+
+    if (host === "vimeo.com" || host === "player.vimeo.com") {
+      const id = /^\/(?:video\/)?(\d+)/.exec(url.pathname)?.[1];
+
+      return id ? `https://player.vimeo.com/video/${id}${query}` : undefined;
+    }
+
+    if (host === "instagram.com") {
+      const post = /^\/(?:p|reel|tv)\/[\w-]+/.exec(url.pathname)?.[0];
+
+      return post ? `https://www.instagram.com${post}/embed` : undefined;
+    }
+
+    return undefined;
   }
 
   private createCarousel(): bootstrap.Carousel {
@@ -222,19 +236,10 @@ class Lightbox {
         }
 
         let inner = `<img src="${this.escapeHtml(url)}" class="d-block ${imgClasses} img-fluid" style="z-index: 1; object-fit: contain;" />`;
-        let attributes = "";
-        const instagramEmbed = this.getInstagramEmbed(src);
-        const youtubeLink = this.getYoutubeLink(src);
+        const embedUrl = isForcedImage ? undefined : this.getEmbedUrl(src);
 
-        if (this.isEmbed(src) && !isForcedImage) {
-          if (youtubeLink) {
-            src = youtubeLink;
-            attributes =
-              'title="YouTube video player" frameborder="0" allow="accelerometer autoplay clipboard-write encrypted-media gyroscope picture-in-picture"';
-          }
-          inner =
-            instagramEmbed ||
-            `<img src="${this.escapeHtml(src)}" ${attributes} class="d-block mw-100 mh-100 h-auto w-auto m-auto top-0 end-0 bottom-0 start-0 img-fluid" style="z-index: 1; object-fit: contain;" />`;
+        if (embedUrl) {
+          inner = `<iframe src="${this.escapeHtml(embedUrl)}" title="${this.escapeHtml(embedUrl)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
         }
 
         if (isHtml) {
