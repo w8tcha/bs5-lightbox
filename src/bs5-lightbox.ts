@@ -299,9 +299,7 @@ class Lightbox {
 
     this.carousel = new bootstrap.Carousel(this.carouselElement, options);
 
-    const elSrc =
-      this.type && this.type !== "image" ? this.type + this.src : this.src;
-    this.carousel.to(this.findGalleryItemIndex(this.sources, elSrc));
+    this.carousel.to(this.findGalleryItemIndex());
 
     if (this.carouselOptions.keyboard === true) {
       document.addEventListener("keydown", (e: KeyboardEvent) => {
@@ -323,8 +321,13 @@ class Lightbox {
     return this.carousel;
   }
 
-  private findGalleryItemIndex(haystack: string[], needle: string): number {
-    return haystack.findIndex((item) => item.includes(needle)) || 0;
+  /**
+   * Finds the clicked item in the gallery. The whole address is compared: "?imageId=1" is also a part of "?imageId=12".
+   */
+  private findGalleryItemIndex(): number {
+    const index = this.sources.indexOf(`${this.type}${this.src}`);
+
+    return Math.max(index < 0 ? this.sources.indexOf(this.src) : index, 0);
   }
 
   private createModal(): bootstrap.Modal {
