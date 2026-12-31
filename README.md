@@ -8,6 +8,8 @@ Documentation: https://trvswgnr.github.io/bs5-lightbox/
 
 *FORK* for use in [YAF.NET](https://github.com/YAFNET/YAFNET)
 
+[![Build](https://github.com/w8tcha/bs5-lightbox/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/w8tcha/bs5-lightbox/actions/workflows/build.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fw8tcha%2Fbs5-lightbox%2Fbadges%2Fcoverage.json)](https://github.com/w8tcha/bs5-lightbox/actions/workflows/build.yml)
 [![NPM Version](http://img.shields.io/npm/v/@w8tcha/bs5-lightbox.svg?style=flat)](https://npmjs.org/package/@w8tcha/bs5-lightbox)
 [![NPM Downloads](http://img.shields.io/npm/dm/@w8tcha/bs5-lightbox.svg?style=flat)](https://npmjs.org/package/@w8tcha/bs5-lightbox)
 
@@ -70,7 +72,7 @@ The options of the Bootstrap modal and carousel can be used too.
 
 ## Contributing
 Lightbox for Bootstrap 5 is written in TypeScript.
-Modify `src/bs5-lightbox.ts` and `src/bs5-lightbox.css`, run `npm run build` and create a pull request.
+Modify `src/bs5-lightbox.ts` and `src/bs5-lightbox.css`, run `npm test` (or `npm run coverage`) and `npm run build` and create a pull request.
 
 You can help make this project even better and keep it up to date by making a small contribution! [Fund this project](https://github.com/sponsors/trvswgnr).
 

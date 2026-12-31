@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,6 +16,9 @@ jobs:
     strategy:
       matrix:
         node-version: [latest]
+
+    outputs:
+      coverage: ${{ steps.coverage.outputs.percent }}
     
     steps:
     - uses: actions/checkout@v7
@@ -25,3 +31,37 @@ jobs:
     - name: Build
       run: |
         npm run build
+    - name: Test
+      run: npm run coverage
+    - name: Read the coverage
+      id: coverage
+      run: |
+        echo "percent=$(node -p "Math.floor(require('./coverage/coverage-summary.json').total.statements.pct)")" >> "$GITHUB_OUTPUT"
+
+  # Writes the coverage to the branch "badges", the badge of the README reads it from there.
+  badge:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # a problem with the badge must not stop the release
+    continue-on-error: true
+    permissions:
+      contents: write
+    steps:
+    - name: Update the coverage badge
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PERCENT: ${{ needs.build.outputs.coverage }}
+      run: |
+        if [ "$PERCENT" -ge 90 ]; then COLOR=brightgreen
+        elif [ "$PERCENT" -ge 75 ]; then COLOR=yellow
+        else COLOR=red; fi
+
+        git init -q -b badges badges
+        cd badges
+        echo "{\"schemaVersion\":1,\"label\":\"coverage\",\"message\":\"$PERCENT%\",\"color\":\"$COLOR\"}" > coverage.json
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add coverage.json
+        git commit -q -m "Coverage $PERCENT%"
+        git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" badges

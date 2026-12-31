@@ -40,20 +40,25 @@
     "preview": "vite preview",
     "format": "prettier --write \"src/**/*.ts\"",
     "lint": "eslint src",
-    "update-deps": "set npm_config_allow_scripts=&& npm-check -y"
+    "update-deps": "set npm_config_allow_scripts=&& npm-check -y",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage"
   },
   "funding": "https://github.com/sponsors/trvswgnr",
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
     "@types/bootstrap": "^5.2.11",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-eslint": "^8.77.0",
+    "typescript-eslint": "^8.79.0",
     "vite": "^8.4.6",
     "vite-plugin-banner": "^0.8.1",
-    "vite-plugin-dts": "^5.1.2"
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "^5.1.2"
   }
 }
